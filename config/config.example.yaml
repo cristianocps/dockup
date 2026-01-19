@@ -1,0 +1,93 @@
+# Dockup Configuration Example
+# Copy this file to config.yaml and customize as needed
+
+# How often to check for updates (e.g., "1h", "30m", "2h")
+update_interval: "1h"
+
+# Remove old images after successful updates
+cleanup_old_images: true
+
+# Automatically rollback if health check fails after update
+rollback_on_failure: true
+
+# Prefix for container labels (default: docker.auto-update)
+label_prefix: "docker.auto-update"
+
+# Docker hosts to monitor
+hosts:
+  - name: local
+    type: socket
+    path: /var/run/docker.sock
+  # Example: Remote Docker host with TLS
+  # - name: remote-server
+  #   type: tcp
+  #   address: tcp://192.168.1.100:2376
+  #   tls: true
+  #   cert_dir: /etc/dockup/certs/remote-server
+
+# Container registries
+registries:
+  - name: dockerhub
+    type: dockerhub
+    auth:
+      username: ${DOCKERHUB_USERNAME}
+      password: ${DOCKERHUB_PASSWORD}
+  # Example: Private registry
+  # - name: private-registry
+  #   type: private
+  #   url: https://registry.example.com
+  #   auth:
+  #     username: ${REGISTRY_USER}
+  #     password: ${REGISTRY_PASS}
+
+# Notification channels
+notifications:
+  # Slack notifications
+  # - type: slack
+  #   webhook_url: ${SLACK_WEBHOOK}
+  #   levels: [major, minor, patch]
+  
+  # Email notifications
+  # - type: email
+  #   smtp_server: smtp.example.com
+  #   smtp_port: 587
+  #   from: dockup@example.com
+  #   recipients: [admin@example.com]
+  
+  # Webhook notifications
+  # - type: webhook
+  #   url: https://api.example.com/webhooks/docker-updates
+  #   events: [update_available, update_started, update_completed, update_failed, rollback_triggered]
+  #   headers:
+  #     Authorization: "Bearer ${WEBHOOK_TOKEN}"
+  #   timeout: 10s
+  #   retry:
+  #     max_attempts: 3
+  #     backoff: exponential
+  #     initial_delay: 1s
+  #   signature:
+  #     enabled: true
+  #     secret: ${WEBHOOK_SECRET}
+  #     algorithm: hmac-sha256
+
+# Default policy (applied when container labels are not present)
+default_policy:
+  update_mode: notify  # Options: auto, notify, manual
+  version_constraint: "latest"
+  rollback_enable: true
+
+# API server configuration
+api:
+  host: "0.0.0.0"
+  port: 8080
+
+# Database configuration
+database:
+  type: sqlite  # Options: sqlite, postgres
+  path: /data/dockup.db
+  # dsn: postgres://user:pass@localhost:5432/dockup  # For PostgreSQL
+
+# Logging configuration
+logging:
+  level: info  # Options: debug, info, warn, error
+  format: text  # Options: text, json

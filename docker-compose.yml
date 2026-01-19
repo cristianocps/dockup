@@ -1,0 +1,30 @@
+services:
+  # All-in-one Dockup service
+  dockup:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: dockup
+    restart: unless-stopped
+    user: root  # Required for Docker socket access
+    ports:
+      - "8080:8080"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - ./config:/etc/dockup:ro
+      - ./data:/data
+    environment:
+      # Component toggles
+      - DOCKUP_ENABLE_DAEMON=true
+      - DOCKUP_ENABLE_API=true
+      - DOCKUP_ENABLE_DASHBOARD=true
+      # Configuration
+      - DOCKUP_CONFIG_PATH=/etc/dockup/config.yaml
+      - DOCKUP_API_PORT=8080
+      - DOCKUP_UPDATE_INTERVAL=1h
+      - DOCKUP_LOGGING_LEVEL=info
+    labels:
+      - "docker.auto-update.enable=false"  # Don't auto-update itself
+
+volumes:
+  data:
